@@ -49,3 +49,10 @@ SELECT MIN (duracao_media) FROM (
     GROUP BY rating
 );
 
+SELECT MAX (duracao_media) FROM (
+    SELECT ROUND(AVG(length), 2) AS duracao_media
+    FROM film
+    WHERE length < 60
+    GROUP BY rating
+);
+

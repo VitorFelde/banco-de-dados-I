@@ -1,0 +1,89 @@
+NOME: VITOR MOREIRA FELDE - ALUNO DO SEGUNDO SEMESTRE TADS - IFPR FOZ
+
+psql -U postgres -h localhost -p 5432 -d pagila
+
+//Aula 3 — Resumindo a locadora (COUNT, SUM, AVG, MIN, MAX, GROUP BY)
+
+//here were counting all the rows in the film table to get the total number of movies
+
+SELECT COUNT(*) AS total_filmes
+FROM film;
+
+//here were finding the shortest, longest, and average movie duration, using ROUND to format to 2 decimal places
+
+SELECT MIN(length) AS menor_duracao,
+       MAX(length) AS maior_duracao,
+       ROUND(AVG(length), 2) AS media_duracao
+FROM film;
+
+//here were counting total payments, summing the amount for total revenue, and calculating the average ticket
+
+SELECT COUNT(*) AS total_pagamentos,
+       SUM(amount) AS faturamento,
+       ROUND(AVG(amount), 2) AS ticket_medio
+FROM payment;
+
+//here were grouping movies by rating and counting how many exist in each category, ordered by rating
+
+SELECT rating AS classificacao,
+       COUNT(*) AS total_filmes
+FROM film
+GROUP BY rating
+ORDER BY rating ASC;
+
+//here were grouping customers by store_id to count how many clients each store has
+
+SELECT store_id AS loja,
+       COUNT(*) AS total_clientes
+FROM customer
+GROUP BY store_id
+ORDER BY store_id ASC;
+
+//here were calculating the average rental rate and average length per rating, ordering by highest price first and rating as tie-breaker
+
+SELECT rating AS classificacao,
+       ROUND(AVG(rental_rate), 2) AS preco_medio,
+       ROUND(AVG(length), 2) AS duracao_media
+FROM film
+GROUP BY rating
+ORDER BY preco_medio DESC, rating ASC;
+
+//here were grouping movies by rental_rate to see total movies, shortest, and longest duration per price tier
+
+SELECT rental_rate AS preco_aluguel,
+       COUNT(*) AS total_filmes,
+       MIN(length) AS menor_duracao,
+       MAX(length) AS maior_duracao
+FROM film
+GROUP BY rental_rate
+ORDER BY rental_rate ASC;
+
+//here were counting the most common first names among actors, limiting to top 5 and breaking ties alphabetically
+
+SELECT first_name AS nome,
+       COUNT(*) AS quantidade
+FROM actor
+GROUP BY first_name
+ORDER BY quantidade DESC, first_name ASC
+LIMIT 5;
+
+//here were finding the top 5 customers who spent the most, ordering by total_gasto descending and customer_id ascending on ties
+
+SELECT customer_id AS cliente,
+       COUNT(*) AS total_pagamentos,
+       SUM(amount) AS total_gasto
+FROM payment
+GROUP BY customer_id
+ORDER BY total_gasto DESC, customer_id ASC
+LIMIT 5;
+
+//here were filtering movies under 60 minutes with WHERE before grouping by rating, then ordering by total_filmes DESC and rating ASC
+
+SELECT rating AS classificacao,
+       COUNT(*) AS total_filmes,
+       ROUND(AVG(length), 2) AS duracao_media,
+       ROUND(AVG(rental_rate), 2) AS preco_medio
+FROM film
+WHERE length < 60
+GROUP BY rating
+ORDER BY total_filmes DESC, rating ASC;

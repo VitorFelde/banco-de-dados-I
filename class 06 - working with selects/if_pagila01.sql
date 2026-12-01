@@ -22,3 +22,22 @@ from payment
 group by customer_id 
 having sum(amount)>150
 order by sum(amount) DESC;
+
+/*thats faster than a join*/
+SELECT 
+    customer_id,
+    first_name,
+    last_name,
+    email
+FROM customer
+WHERE customer_id IN 
+        (SELECT 
+            customer_id 
+        FROM(
+            SELECT 
+                customer_id, SUM(amount) 
+            FROM payment
+            GROUP BY customer_id
+            HAVING SUM(amount) > 150
+            ORDER BY SUM(amount) DESC)
+);
